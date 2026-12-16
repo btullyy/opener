@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App opener</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:1rem;padding:1.5rem;font:18px/1.45 system-ui,sans-serif;text-align:center}
+a{display:inline-flex;align-items:center;min-height:56px;padding:0 1.8rem;border-radius:.8rem;background:#1f56c9;color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none}
+p{margin:0;max-width:26rem}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<a id="go" hidden></a>
+<p id="say">Nothing to open.</p>
+<script>
+/* Passes a tap on to one of three apps, and to nothing else.
+   What to open comes after the # in the address, which browsers never send to the site that hosts this page. */
+(() => {
+  const what = location.hash.slice(1), eid = /^cal=([\w-]{8,600})$/.exec(what);
+  const [url, app] =
+    what === 'gmail' ? ['googlegmail://', 'Gmail'] :
+    what === 'evernote' ? ['evernote://', 'Evernote'] :
+    eid ? ['com.google.calendar://?action=view&type=event&eid=' + eid[1], 'Google Calendar'] : [];
+  if (!url) return;
+  const go = document.getElementById('go'), say = document.getElementById('say');
+  go.href = url; go.textContent = 'Open ' + app; go.hidden = false;
+  say.textContent = 'If ' + app + " doesn't open by itself, tap the button. You can close this tab afterward.";
+  let left = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) left = true;
+    else if (left) window.close(); /* tidies up where the browser allows it */
+  });
+  addEventListener('load', () => setTimeout(() => { location.href = url; }, 60)); /* once the page is up, so the button always shows */
+})();
+</script>
+</body>
+</html>
