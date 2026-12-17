@@ -22,9 +22,12 @@ p{margin:0;max-width:26rem}
    What to open comes after the # in the address, which browsers never send to the site that hosts this page. */
 (() => {
   const what = location.hash.slice(1), eid = /^cal=([\w-]{8,600})$/.exec(what);
+  const mail = /^gmail=([0-9a-f]{12,20})$/.exec(what), task = /^evernote=([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.exec(what);
   const [url, app] =
     what === 'gmail' ? ['googlegmail://', 'Gmail'] :
     what === 'evernote' ? ['evernote://', 'Evernote'] :
+    mail ? ['googlegmail:///cv=' + mail[1] + '/accountId=1', 'Gmail'] :
+    task ? ['evernote:///task/' + task[1], 'Evernote'] :
     eid ? ['com.google.calendar://?action=view&type=event&eid=' + eid[1], 'Google Calendar'] : [];
   if (!url) return;
   const go = document.getElementById('go'), say = document.getElementById('say');
